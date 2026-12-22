@@ -1,5 +1,5 @@
 import { FIXED_DT, Game } from "@pacman/shared";
-import { attachInput } from "./input";
+import { attachInput, attachSwipe, attachTouchButtons, isTouchDevice } from "./input";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, render } from "./render";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
@@ -13,7 +13,14 @@ canvas.width = CANVAS_WIDTH;
 canvas.height = CANVAS_HEIGHT;
 
 const game = new Game({ seed: Date.now() % 100000 });
+
 attachInput(window, game);
+attachSwipe(canvas, game);
+
+if (isTouchDevice()) {
+  document.querySelector<HTMLElement>("#touch-controls")?.removeAttribute("hidden");
+  attachTouchButtons(game);
+}
 
 let last = performance.now();
 let accumulator = 0;
