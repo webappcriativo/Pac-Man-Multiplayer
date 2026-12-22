@@ -29,22 +29,34 @@ npm run dev        # servidor + cliente em paralelo
 - Cliente: http://localhost:5173
 - Servidor: http://localhost:3001
 
+## Controles
+
+- **Setas** ou **WASD**: mover o Pac-Man
+- **R**: reiniciar a partida
+
+## Regras
+
+- Coma todos os pellets para avançar de nível.
+- Power pellets deixam os fantasmas azuis e comestíveis por alguns segundos.
+- Comer fantasmas em sequência vale 200, 400, 800 e 1600 pontos.
+- Você começa com 3 vidas; cada fantasma que encosta em você custa uma.
+
 ## Scripts
 
-| Script            | Descrição                                  |
-| ----------------- | ------------------------------------------ |
-| `npm run dev`     | Sobe servidor e cliente em modo watch      |
-| `npm run build`   | Build de produção dos pacotes              |
-| `npm test`        | Roda os testes (Vitest)                     |
-| `npm run lint`    | ESLint                                     |
-| `npm run format`  | Prettier                                   |
-| `npm run typecheck` | Checagem de tipos em todos os pacotes     |
+| Script              | Descrição                             |
+| ------------------- | ------------------------------------- |
+| `npm run dev`       | Sobe servidor e cliente em modo watch |
+| `npm run build`     | Build de produção dos pacotes         |
+| `npm test`          | Roda os testes (Vitest)               |
+| `npm run lint`      | ESLint                                |
+| `npm run format`    | Prettier                              |
+| `npm run typecheck` | Checagem de tipos em todos os pacotes |
 
 ## Roadmap
 
 1. Setup do monorepo ✅
-2. Single-player jogável (Pac-Man + IA dos fantasmas)
-3. Simulação extraída para `shared` com testes
+2. Single-player jogável (Pac-Man + IA dos fantasmas) ✅
+3. Simulação extraída para `shared` com testes ✅
 4. Online cooperativo (salas, WebSocket, predição/reconciliação)
 5. Polimento (sprites, sons, frutas, HUD)
 6. Deploy

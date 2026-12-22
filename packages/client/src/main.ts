@@ -1,4 +1,6 @@
-import { PACMAN_SPEED_TILES } from "@pacman/shared";
+import { FIXED_DT, Game } from "@pacman/shared";
+import { attachInput } from "./input";
+import { CANVAS_HEIGHT, CANVAS_WIDTH, render } from "./render";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("Canvas #game não encontrado");
@@ -6,30 +8,34 @@ if (!canvas) throw new Error("Canvas #game não encontrado");
 const ctx = canvas.getContext("2d");
 if (!ctx) throw new Error("Canvas 2D não suportado");
 
-const TILE = 16;
+const context: CanvasRenderingContext2D = ctx;
+canvas.width = CANVAS_WIDTH;
+canvas.height = CANVAS_HEIGHT;
 
-function draw(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+const game = new Game({ seed: Date.now() % 100000 });
+attachInput(window, game);
 
-  // Placeholder: Pac-Man em um grid simples
-  const x = canvas.width / 2;
-  const y = canvas.height / 2;
+let last = performance.now();
+let accumulator = 0;
 
-  ctx.fillStyle = "#ffe600";
-  ctx.beginPath();
-  ctx.arc(x, y, TILE * 0.75, 0.25 * Math.PI, 1.75 * Math.PI);
-  ctx.lineTo(x, y);
-  ctx.fill();
+function frame(now: number): void {
+  const elapsed = Math.min((now - last) / 1000, 0.25);
+  last = now;
+  accumulator += elapsed;
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
-  ctx.font = "12px monospace";
-  ctx.textAlign = "center";
-  ctx.fillText(
-    `Pac-Man Multiplayer · ${PACMAN_SPEED_TILES} tiles/s`,
-    canvas.width / 2,
-    canvas.height - 24,
-  );
+  while (accumulator >= FIXED_DT) {
+    game.update(FIXED_DT);
+    accumulator -= FIXED_DT;
+  }
+
+  render(context, game, now / 1000);
+  requestAnimationFrame(frame);
 }
 
-draw(canvas, ctx);
+requestAnimationFrame(frame);
+
+// Evita um salto de tempo quando a aba volta a ficar visível.
+document.addEventListener("visibilitychange", () => {
+  last = performance.now();
+  accumulator = 0;
+});
