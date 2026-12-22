@@ -13,6 +13,18 @@
   <body>
     <canvas id="game" width="448" height="576"></canvas>
 
+    <aside class="side-hud side-hud-left" aria-hidden="true">
+      <div class="hud-label">PONTOS</div>
+      <div id="hud-score" class="hud-value">0</div>
+      <div class="hud-label">NÍVEL</div>
+      <div id="hud-level" class="hud-value">1</div>
+    </aside>
+
+    <aside class="side-hud side-hud-right" aria-hidden="true">
+      <div class="hud-label">VIDAS</div>
+      <div id="hud-lives" class="hud-lives"></div>
+    </aside>
+
     <div id="touch-controls" class="touch-controls" hidden>
       <div class="dpad">
         <button class="dpad-btn up" data-dir="up" aria-label="Cima">▲</button>

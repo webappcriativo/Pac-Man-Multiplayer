@@ -1,4 +1,5 @@
 import { FIXED_DT, Game } from "@pacman/shared";
+import { createHudSync } from "./hud";
 import {
   attachFullscreenButton,
   attachInput,
@@ -19,6 +20,7 @@ canvas.width = CANVAS_WIDTH;
 canvas.height = CANVAS_HEIGHT;
 
 const game = new Game({ seed: Date.now() % 100000 });
+const syncHud = createHudSync(game);
 
 attachInput(window, game);
 attachSwipe(canvas, game);
@@ -43,6 +45,7 @@ function frame(now: number): void {
   }
 
   render(context, game, now / 1000);
+  syncHud();
   requestAnimationFrame(frame);
 }
 

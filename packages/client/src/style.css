@@ -118,6 +118,61 @@ canvas {
   font-size: 22px;
 }
 
+/* HUD lateral: só no modo horizontal (onde sobram faixas ao lado do labirinto). */
+.side-hud {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .side-hud {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-family: monospace;
+    color: #fff;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .side-hud-left {
+    left: calc(14px + env(safe-area-inset-left));
+    align-items: flex-start;
+  }
+
+  .side-hud-right {
+    right: calc(14px + env(safe-area-inset-right));
+    align-items: flex-end;
+  }
+
+  .hud-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .hud-value {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffe600;
+    line-height: 1;
+  }
+
+  .hud-lives {
+    display: flex;
+    gap: 5px;
+  }
+
+  .hud-life {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: conic-gradient(#ffe600 0 300deg, transparent 300deg 360deg);
+  }
+}
+
 /* Celular na horizontal (altura curta): controles menores e lado a lado. */
 @media (orientation: landscape) and (max-height: 500px) {
   .touch-controls {
