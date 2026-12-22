@@ -50,6 +50,50 @@
       </div>
     </div>
 
+    <div id="menu" class="screen">
+      <h1 class="logo">PAC-MAN</h1>
+      <p class="tagline">MULTIPLAYER</p>
+      <button id="solo-btn" class="menu-btn">JOGAR SOLO</button>
+      <button id="online-btn" class="menu-btn">JOGAR ONLINE</button>
+    </div>
+
+    <div id="online-panel" class="screen" hidden>
+      <h2 class="panel-title">ONLINE COOPERATIVO</h2>
+
+      <label class="field">
+        SEU NOME
+        <input id="name-input" maxlength="12" placeholder="Jogador" autocomplete="nickname" />
+      </label>
+
+      <label class="field">
+        CÓDIGO DA SALA
+        <input
+          id="room-input"
+          maxlength="4"
+          placeholder="ABCD"
+          autocomplete="off"
+          autocapitalize="characters"
+        />
+      </label>
+
+      <div class="row">
+        <button id="create-btn" class="menu-btn small">CRIAR SALA</button>
+        <button id="join-btn" class="menu-btn small">ENTRAR</button>
+      </div>
+
+      <div id="lobby" hidden>
+        <p class="room-line">SALA <strong id="room-code">----</strong></p>
+        <ul id="player-list" class="player-list"></ul>
+        <div class="row">
+          <button id="ready-btn" class="menu-btn small">ESTOU PRONTO</button>
+          <button id="start-btn" class="menu-btn small" hidden>INICIAR</button>
+        </div>
+      </div>
+
+      <p id="net-status" class="net-status"></p>
+      <button id="back-btn" class="link-btn">VOLTAR</button>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

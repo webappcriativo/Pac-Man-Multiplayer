@@ -118,6 +118,169 @@ canvas {
   font-size: 22px;
 }
 
+/* ---------------------------------------------------------------- Telas (menu/lobby) */
+
+[hidden] {
+  display: none !important;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.88);
+  color: #fff;
+  font-family: monospace;
+  text-align: center;
+}
+
+.logo {
+  margin: 0;
+  font-size: clamp(32px, 10vw, 56px);
+  letter-spacing: 4px;
+  color: #ffe600;
+}
+
+.tagline {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 6px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.menu-btn {
+  min-width: 220px;
+  padding: 14px 20px;
+  border: 2px solid #ffe600;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffe600;
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-btn:active {
+  background: rgba(255, 230, 0, 0.2);
+}
+
+.menu-btn.small {
+  min-width: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.panel-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: #ffe600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.field input {
+  width: 220px;
+  padding: 10px 12px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font-family: monospace;
+  font-size: 16px;
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: #ffe600;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+#lobby {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-line {
+  margin: 0;
+  letter-spacing: 2px;
+}
+
+.room-line strong {
+  color: #ffe600;
+  font-size: 20px;
+  letter-spacing: 4px;
+}
+
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.player-list li {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.player-list li.me {
+  background: rgba(255, 230, 0, 0.15);
+  color: #ffe600;
+}
+
+.net-status {
+  min-height: 18px;
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.net-status.error {
+  color: #ff6b6b;
+}
+
+.link-btn {
+  margin-top: 4px;
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: monospace;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* HUD lateral: só no modo horizontal (onde sobram faixas ao lado do labirinto). */
 .side-hud {
   display: none;

@@ -1,10 +1,11 @@
 import type { Game } from "@pacman/shared";
 
 /**
- * Sincroniza o HUD lateral (exibido no modo horizontal) com o estado do jogo.
- * Retorna uma função para ser chamada a cada frame.
+ * Sincroniza o HUD lateral (exibido no modo horizontal) com o estado do jogo
+ * ativo. `getGame` é consultado a cada frame, então funciona para o jogo solo
+ * e para o online. Retorna uma função para ser chamada a cada frame.
  */
-export function createHudSync(game: Game): () => void {
+export function createHudSync(getGame: () => Game): () => void {
   const scoreEl = document.querySelector<HTMLElement>("#hud-score");
   const levelEl = document.querySelector<HTMLElement>("#hud-level");
   const livesEl = document.querySelector<HTMLElement>("#hud-lives");
@@ -15,6 +16,8 @@ export function createHudSync(game: Game): () => void {
   let lives = -1;
 
   return () => {
+    const game = getGame();
+
     if (game.score !== score) {
       score = game.score;
       scoreEl.textContent = String(score);

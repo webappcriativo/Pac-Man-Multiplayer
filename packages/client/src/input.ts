@@ -1,4 +1,9 @@
-import { DIRECTIONS, type Direction, type Game } from "@pacman/shared";
+import { DIRECTIONS, type Direction } from "@pacman/shared";
+
+/** Quem recebe as direções: o jogo local ou o cliente de rede. */
+export interface DirectionSink {
+  setDesiredDirection(dir: Direction): void;
+}
 
 const SWIPE_THRESHOLD = 24;
 
@@ -13,23 +18,28 @@ const KEY_DIRECTIONS: Record<string, Direction> = {
   KeyD: "right",
 };
 
-export function attachInput(target: Window, game: Game): void {
+export function attachInput(target: Window, sink: DirectionSink, onRestart: () => void): void {
   target.addEventListener("keydown", (event) => {
+    // Não atrapalha digitação nos campos de texto.
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+      return;
+    }
+
     const dir = KEY_DIRECTIONS[event.code];
     if (dir) {
       event.preventDefault();
-      game.setDesiredDirection(dir);
+      sink.setDesiredDirection(dir);
       return;
     }
 
     if (event.code === "KeyR") {
-      game.restart();
+      onRestart();
     }
   });
 }
 
 /** Swipe no canvas: funciona em qualquer dispositivo com tela de toque. */
-export function attachSwipe(canvas: HTMLCanvasElement, game: Game): void {
+export function attachSwipe(canvas: HTMLCanvasElement, sink: DirectionSink): void {
   let startX = 0;
   let startY = 0;
   let tracking = false;
@@ -59,9 +69,9 @@ export function attachSwipe(canvas: HTMLCanvasElement, game: Game): void {
       if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
 
       if (Math.abs(dx) > Math.abs(dy)) {
-        game.setDesiredDirection(dx > 0 ? "right" : "left");
+        sink.setDesiredDirection(dx > 0 ? "right" : "left");
       } else {
-        game.setDesiredDirection(dy > 0 ? "down" : "up");
+        sink.setDesiredDirection(dy > 0 ? "down" : "up");
       }
 
       // Reinicia o gesto para permitir swipes contínuos sem levantar o dedo.
@@ -87,7 +97,7 @@ export function attachSwipe(canvas: HTMLCanvasElement, game: Game): void {
 }
 
 /** D-pad virtual e botão de reiniciar (elementos presentes no HTML). */
-export function attachTouchButtons(game: Game): void {
+export function attachTouchButtons(sink: DirectionSink, onRestart: () => void): void {
   const buttons = document.querySelectorAll<HTMLButtonElement>(".dpad-btn");
   for (const button of buttons) {
     const dir = button.dataset.dir;
@@ -95,7 +105,7 @@ export function attachTouchButtons(game: Game): void {
 
     button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      game.setDesiredDirection(dir as Direction);
+      sink.setDesiredDirection(dir as Direction);
     });
   }
 
@@ -103,7 +113,7 @@ export function attachTouchButtons(game: Game): void {
     .querySelector<HTMLButtonElement>("#restart-btn")
     ?.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      game.restart();
+      onRestart();
     });
 }
 

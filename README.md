@@ -40,6 +40,15 @@ npm run dev        # servidor + cliente em paralelo
 - **Android/Chrome**: menu do navegador → "Instalar app" (ou "Adicionar à tela inicial").
 - **iPhone (Chrome ou Safari)**: Compartilhar → "Adicionar à Tela de Início". Abre em tela cheia, sem a barra do navegador (no iPhone a Fullscreen API não existe, então o botão ⛶ fica oculto).
 
+## Online cooperativo
+
+- Até **4 jogadores** por sala, com **vidas compartilhadas** e placar por jogador.
+- No menu, escolha **Jogar online**: um jogador cria a sala e compartilha o código de 4 letras; os outros entram informando o código.
+- Todos marcam **Estou pronto** e o anfitrião clica em **Iniciar**.
+- O servidor é autoritativo: roda a mesma simulação de `shared` a 60 Hz e envia snapshots a 20 Hz. O cliente prediz o seu Pac-Man e interpola os demais.
+
+Em produção, o cliente (Vercel) precisa da variável `VITE_WS_URL` apontando para o servidor WebSocket (ex.: `wss://seu-servidor.onrender.com`), e o servidor deve rodar em um host com WebSocket (Render/Fly/Railway). Em dev, `npm run dev` já conecta em `ws://localhost:3001`.
+
 ## Regras
 
 - Coma todos os pellets para avançar de nível.
@@ -63,6 +72,6 @@ npm run dev        # servidor + cliente em paralelo
 1. Setup do monorepo ✅
 2. Single-player jogável (Pac-Man + IA dos fantasmas) ✅
 3. Simulação extraída para `shared` com testes ✅
-4. Online cooperativo (salas, WebSocket, predição/reconciliação)
+4. Online cooperativo (salas, WebSocket, predição/reconciliação) ✅
 5. Polimento (sprites, sons, frutas, HUD)
 6. Deploy
