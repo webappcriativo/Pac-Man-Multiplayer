@@ -12,3 +12,5 @@ export * from "./movement";
 export * from "./pacman";
 export * from "./ghosts";
 export * from "./game";
+export * from "./base64";
+export * from "./protocol";
