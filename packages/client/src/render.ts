@@ -1,20 +1,13 @@
 import {
   DIRECTIONS,
-  Maze,
   type Direction,
   type Game,
   type Ghost,
+  type Maze,
   type Pacman,
 } from "@pacman/shared";
 
 export const TILE = 16;
-export const MAZE_OFFSET_Y = 48;
-const HUD_BOTTOM = 32;
-
-const DIMENSIONS = new Maze();
-
-export const CANVAS_WIDTH = DIMENSIONS.width * TILE;
-export const CANVAS_HEIGHT = MAZE_OFFSET_Y + DIMENSIONS.height * TILE + HUD_BOTTOM;
 
 const WALL_COLOR = "#2121de";
 const DOOR_COLOR = "#ffb8ff";
@@ -23,24 +16,50 @@ const PACMAN_COLOR = "#ffe600";
 const FRIGHTENED_COLOR = "#2121ff";
 const EYE_COLOR = "#2121ff";
 
-export function render(ctx: CanvasRenderingContext2D, game: Game, time: number): void {
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+export interface RenderOptions {
+  /** Desenha o HUD dentro do canvas (desligado no modo horizontal, que usa o HUD lateral). */
+  showHud?: boolean;
+}
 
-  drawMaze(ctx, game.maze);
-  drawPellets(ctx, game, time);
+/** Espaco reservado acima do labirinto quando o HUD do canvas está visível. */
+export function mazeOriginY(showHud: boolean): number {
+  return showHud ? 48 : 0;
+}
+
+export function canvasSize(maze: Maze, showHud: boolean): { width: number; height: number } {
+  return {
+    width: maze.width * TILE,
+    height: mazeOriginY(showHud) + maze.height * TILE + (showHud ? 32 : 0),
+  };
+}
+
+export function render(
+  ctx: CanvasRenderingContext2D,
+  game: Game,
+  time: number,
+  options: RenderOptions = {},
+): void {
+  const showHud = options.showHud ?? true;
+  const originY = mazeOriginY(showHud);
+  const { width, height } = canvasSize(game.maze, showHud);
+
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, width, height);
+
+  drawMaze(ctx, game.maze, originY);
+  drawPellets(ctx, game, time, originY);
 
   const dying = game.status === "dying";
   if (!dying) {
-    for (const ghost of game.ghosts) drawGhost(ctx, game, ghost, time);
-    drawPacman(ctx, game.pacman, time);
+    for (const ghost of game.ghosts) drawGhost(ctx, game, ghost, time, originY);
+    drawPacman(ctx, game.pacman, time, originY);
   }
 
-  drawHud(ctx, game);
-  drawOverlay(ctx, game);
+  if (showHud) drawHud(ctx, game, width, height);
+  drawOverlay(ctx, game, originY);
 }
 
-function drawMaze(ctx: CanvasRenderingContext2D, maze: Maze): void {
+function drawMaze(ctx: CanvasRenderingContext2D, maze: Maze, originY: number): void {
   const inset = 5;
   ctx.lineWidth = 2;
   ctx.lineCap = "round";
@@ -50,7 +69,7 @@ function drawMaze(ctx: CanvasRenderingContext2D, maze: Maze): void {
     for (let x = 0; x < maze.width; x++) {
       const kind = maze.tileAt(x, y);
       const px = x * TILE;
-      const py = MAZE_OFFSET_Y + y * TILE;
+      const py = originY + y * TILE;
 
       if (kind === "door") {
         ctx.strokeStyle = DOOR_COLOR;
@@ -91,7 +110,12 @@ function drawMaze(ctx: CanvasRenderingContext2D, maze: Maze): void {
   }
 }
 
-function drawPellets(ctx: CanvasRenderingContext2D, game: Game, time: number): void {
+function drawPellets(
+  ctx: CanvasRenderingContext2D,
+  game: Game,
+  time: number,
+  originY: number,
+): void {
   const blink = 0.55 + 0.45 * Math.sin(time * 6);
   for (let y = 0; y < game.maze.height; y++) {
     for (let x = 0; x < game.maze.width; x++) {
@@ -99,7 +123,7 @@ function drawPellets(ctx: CanvasRenderingContext2D, game: Game, time: number): v
       if (kind === 0) continue;
 
       const cx = (x + 0.5) * TILE;
-      const cy = MAZE_OFFSET_Y + (y + 0.5) * TILE;
+      const cy = originY + (y + 0.5) * TILE;
 
       ctx.fillStyle = PELLET_COLOR;
       if (kind === 1) {
@@ -115,9 +139,14 @@ function drawPellets(ctx: CanvasRenderingContext2D, game: Game, time: number): v
   }
 }
 
-function drawPacman(ctx: CanvasRenderingContext2D, pacman: Pacman, time: number): void {
+function drawPacman(
+  ctx: CanvasRenderingContext2D,
+  pacman: Pacman,
+  time: number,
+  originY: number,
+): void {
   const cx = pacman.pos.x * TILE;
-  const cy = MAZE_OFFSET_Y + pacman.pos.y * TILE;
+  const cy = originY + pacman.pos.y * TILE;
   const radius = TILE * 0.78;
 
   const base =
@@ -139,9 +168,15 @@ function drawPacman(ctx: CanvasRenderingContext2D, pacman: Pacman, time: number)
   ctx.fill();
 }
 
-function drawGhost(ctx: CanvasRenderingContext2D, game: Game, ghost: Ghost, time: number): void {
+function drawGhost(
+  ctx: CanvasRenderingContext2D,
+  game: Game,
+  ghost: Ghost,
+  time: number,
+  originY: number,
+): void {
   const cx = ghost.pos.x * TILE;
-  const cy = MAZE_OFFSET_Y + ghost.pos.y * TILE;
+  const cy = originY + ghost.pos.y * TILE;
   const radius = TILE * 0.72;
 
   const frightened = game.frightened && ghost.state === "active";
@@ -233,7 +268,7 @@ function drawGhostFace(
   }
 }
 
-function drawHud(ctx: CanvasRenderingContext2D, game: Game): void {
+function drawHud(ctx: CanvasRenderingContext2D, game: Game, width: number, height: number): void {
   ctx.textBaseline = "middle";
   ctx.font = "bold 14px monospace";
   ctx.fillStyle = "#fff";
@@ -242,9 +277,9 @@ function drawHud(ctx: CanvasRenderingContext2D, game: Game): void {
   ctx.fillText(`PONTOS ${game.score}`, 12, 24);
 
   ctx.textAlign = "right";
-  ctx.fillText(`NÍVEL ${game.level}`, CANVAS_WIDTH - 12, 24);
+  ctx.fillText(`NÍVEL ${game.level}`, width - 12, 24);
 
-  const livesY = CANVAS_HEIGHT - HUD_BOTTOM / 2;
+  const livesY = height - 16;
   for (let i = 0; i < game.lives; i++) {
     const x = 18 + i * 24;
     ctx.fillStyle = PACMAN_COLOR;
@@ -257,11 +292,11 @@ function drawHud(ctx: CanvasRenderingContext2D, game: Game): void {
   if (game.frightened) {
     ctx.textAlign = "right";
     ctx.fillStyle = FRIGHTENED_COLOR;
-    ctx.fillText("ASSUSTADOS!", CANVAS_WIDTH - 12, CANVAS_HEIGHT - HUD_BOTTOM / 2);
+    ctx.fillText("ASSUSTADOS!", width - 12, livesY);
   }
 }
 
-function drawOverlay(ctx: CanvasRenderingContext2D, game: Game): void {
+function drawOverlay(ctx: CanvasRenderingContext2D, game: Game, originY: number): void {
   let title: string | null = null;
   let subtitle: string | null = null;
 
@@ -281,7 +316,8 @@ function drawOverlay(ctx: CanvasRenderingContext2D, game: Game): void {
       return;
   }
 
-  const cy = MAZE_OFFSET_Y + (game.maze.height * TILE) / 2;
+  const width = game.maze.width * TILE;
+  const cy = originY + (game.maze.height * TILE) / 2;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -289,18 +325,18 @@ function drawOverlay(ctx: CanvasRenderingContext2D, game: Game): void {
   const titleWidth = ctx.measureText(title).width;
   ctx.font = "bold 14px monospace";
   const subtitleWidth = subtitle ? ctx.measureText(subtitle).width : 0;
-  const width = Math.max(titleWidth, subtitleWidth) + 40;
+  const boxWidth = Math.max(titleWidth, subtitleWidth) + 40;
 
   ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
-  ctx.fillRect(CANVAS_WIDTH / 2 - width / 2, cy - 44, width, subtitle ? 88 : 56);
+  ctx.fillRect(width / 2 - boxWidth / 2, cy - 44, boxWidth, subtitle ? 88 : 56);
 
   ctx.font = "bold 22px monospace";
   ctx.fillStyle = PACMAN_COLOR;
-  ctx.fillText(title, CANVAS_WIDTH / 2, cy - 12);
+  ctx.fillText(title, width / 2, cy - 12);
 
   if (subtitle) {
     ctx.font = "bold 14px monospace";
     ctx.fillStyle = "#fff";
-    ctx.fillText(subtitle, CANVAS_WIDTH / 2, cy + 20);
+    ctx.fillText(subtitle, width / 2, cy + 20);
   }
 }

@@ -1,4 +1,4 @@
-import { FIXED_DT, Game } from "@pacman/shared";
+import { CLASSIC_LAYOUT, FIXED_DT, Game, LANDSCAPE_LAYOUT, type LevelLayout } from "@pacman/shared";
 import { createHudSync } from "./hud";
 import {
   attachFullscreenButton,
@@ -7,7 +7,7 @@ import {
   attachTouchButtons,
   isTouchDevice,
 } from "./input";
-import { CANVAS_HEIGHT, CANVAS_WIDTH, render } from "./render";
+import { canvasSize, render } from "./render";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (!canvas) throw new Error("Canvas #game não encontrado");
@@ -15,15 +15,40 @@ if (!canvas) throw new Error("Canvas #game não encontrado");
 const ctx = canvas.getContext("2d");
 if (!ctx) throw new Error("Canvas 2D não suportado");
 
+const canvasEl: HTMLCanvasElement = canvas;
 const context: CanvasRenderingContext2D = ctx;
-canvas.width = CANVAS_WIDTH;
-canvas.height = CANVAS_HEIGHT;
 
-const game = new Game({ seed: Date.now() % 100000 });
+// Mesmo critério do CSS do HUD lateral: tela deitada e baixa (celular na horizontal).
+const landscapeQuery = window.matchMedia("(orientation: landscape) and (max-height: 500px)");
+
+function layoutFor(landscape: boolean): LevelLayout {
+  return landscape ? LANDSCAPE_LAYOUT : CLASSIC_LAYOUT;
+}
+
+function showHudFor(landscape: boolean): boolean {
+  return !landscape;
+}
+
+let landscape = landscapeQuery.matches;
+const game = new Game({ seed: Date.now() % 100000, layout: layoutFor(landscape) });
 const syncHud = createHudSync(game);
 
+function resizeCanvas(): void {
+  const size = canvasSize(game.maze, showHudFor(landscape));
+  canvasEl.width = size.width;
+  canvasEl.height = size.height;
+}
+resizeCanvas();
+
+landscapeQuery.addEventListener("change", () => {
+  landscape = landscapeQuery.matches;
+  // Mantém placar/vidas/nível; a rodada recomeça no labirinto da nova orientação.
+  game.applyLayout(layoutFor(landscape));
+  resizeCanvas();
+});
+
 attachInput(window, game);
-attachSwipe(canvas, game);
+attachSwipe(canvasEl, game);
 
 if (isTouchDevice()) {
   document.querySelector<HTMLElement>("#touch-controls")?.removeAttribute("hidden");
@@ -44,7 +69,7 @@ function frame(now: number): void {
     accumulator -= FIXED_DT;
   }
 
-  render(context, game, now / 1000);
+  render(context, game, now / 1000, { showHud: showHudFor(landscape) });
   syncHud();
   requestAnimationFrame(frame);
 }

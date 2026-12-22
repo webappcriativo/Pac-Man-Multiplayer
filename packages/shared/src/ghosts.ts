@@ -66,11 +66,16 @@ export class Ghost implements Mover {
   state: GhostState;
   releaseTimer: number;
   bobPhase = 0;
+  /** Posição inicial e canto de scatter (definidos pelo layout do nível). */
+  start: Vec2;
+  scatterCorner: Vec2;
 
   constructor(kind: GhostKind) {
     this.kind = kind;
     const config = GHOST_CONFIGS[kind];
-    this.pos = { ...config.start };
+    this.start = { ...config.start };
+    this.scatterCorner = { ...config.scatterCorner };
+    this.pos = { ...this.start };
     this.dir = kind === "blinky" ? "left" : null;
     this.state = kind === "blinky" ? "active" : "house";
     this.releaseTimer = config.releaseTime;
@@ -81,11 +86,10 @@ export class Ghost implements Mover {
   }
 
   reset(): void {
-    const config = GHOST_CONFIGS[this.kind];
-    this.pos = { ...config.start };
+    this.pos = { ...this.start };
     this.dir = this.kind === "blinky" ? "left" : null;
     this.state = this.kind === "blinky" ? "active" : "house";
-    this.releaseTimer = config.releaseTime;
+    this.releaseTimer = GHOST_CONFIGS[this.kind].releaseTime;
     this.bobPhase = 0;
   }
 }
@@ -102,7 +106,7 @@ export function ghostTarget(
   blinkyTile: Vec2,
   mode: "scatter" | "chase",
 ): Vec2 {
-  const corner = GHOST_CONFIGS[ghost.kind].scatterCorner;
+  const corner = ghost.scatterCorner;
   if (mode === "scatter") return corner;
 
   const ahead = pacmanDir ? DIRECTIONS[pacmanDir] : { x: 0, y: 0 };

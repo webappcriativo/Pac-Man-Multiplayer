@@ -130,6 +130,9 @@ canvas {
     display: flex;
     flex-direction: column;
     gap: 3px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.35);
     font-family: monospace;
     color: #fff;
     pointer-events: none;

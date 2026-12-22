@@ -127,6 +127,7 @@ export function attachFullscreenButton(): void {
 
   const doc = document as WebkitDocument;
   const root = document.documentElement as WebkitElement;
+  const canvas = document.querySelector<HTMLCanvasElement>("#game") as WebkitElement | null;
   const supported =
     document.fullscreenEnabled || typeof root.webkitRequestFullscreen === "function";
 
@@ -144,24 +145,38 @@ export function attachFullscreenButton(): void {
     button.setAttribute("aria-label", active ? "Sair da tela cheia" : "Tela cheia");
   };
 
-  const toggle = async (): Promise<void> => {
-    try {
-      if (fullscreenElement()) {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else await doc.webkitExitFullscreen?.();
-      } else if (root.requestFullscreen) {
-        await root.requestFullscreen();
-      } else {
-        await root.webkitRequestFullscreen?.();
+  const enter = async (): Promise<void> => {
+    // Tenta o documento inteiro e, se o navegador recusar, o canvas.
+    for (const target of [root, canvas]) {
+      if (!target) continue;
+      try {
+        if (target.requestFullscreen) {
+          await target.requestFullscreen({ navigationUI: "hide" });
+          return;
+        }
+        if (target.webkitRequestFullscreen) {
+          await target.webkitRequestFullscreen();
+          return;
+        }
+      } catch (error) {
+        console.warn("Tela cheia recusada:", error);
       }
-    } catch {
-      // Navegador recusou (ex.: gesto não reconhecido) — sem efeito colateral.
     }
   };
 
-  button.addEventListener("pointerdown", (event) => {
+  const exit = async (): Promise<void> => {
+    try {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else await doc.webkitExitFullscreen?.();
+    } catch (error) {
+      console.warn("Sair da tela cheia falhou:", error);
+    }
+  };
+
+  // `click` (e não `pointerdown`) para preservar a ativação do usuário exigida pela API.
+  button.addEventListener("click", (event) => {
     event.preventDefault();
-    void toggle();
+    void (fullscreenElement() ? exit() : enter());
   });
 
   document.addEventListener("fullscreenchange", updateLabel);

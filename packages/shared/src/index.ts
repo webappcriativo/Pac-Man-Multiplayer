@@ -7,6 +7,7 @@ export * from "./types";
 export * from "./math";
 export * from "./rng";
 export * from "./maze";
+export * from "./layout";
 export * from "./movement";
 export * from "./pacman";
 export * from "./ghosts";

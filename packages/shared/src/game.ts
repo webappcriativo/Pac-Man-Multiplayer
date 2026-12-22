@@ -14,7 +14,8 @@ import {
   READY_TIME,
   START_LIVES,
 } from "./constants";
-import { decideGhostDirection, Ghost, GHOST_CONFIGS, ghostTarget } from "./ghosts";
+import { decideGhostDirection, Ghost, ghostTarget } from "./ghosts";
+import { CLASSIC_LAYOUT, type LevelLayout } from "./layout";
 import { Maze } from "./maze";
 import { dist2, tileOf } from "./math";
 import { bfsDirection, moveMover } from "./movement";
@@ -29,17 +30,16 @@ export type GhostMode = "scatter" | "chase";
 export interface GameOptions {
   /** Seed do RNG: mesma seed, mesma partida. */
   seed?: number;
+  /** Layout do labirinto (padrão: clássico em retrato). */
+  layout?: LevelLayout;
 }
 
-export const PACMAN_SPAWN: Vec2 = { x: 13.5, y: 23.5 };
-export const HOUSE_CENTER: Vec2 = { x: 13.5, y: 14.5 };
-const HOUSE_DOOR_X = 13.5;
-const ABOVE_HOUSE_Y = 11.5;
 const COLLISION_RADIUS = 0.7;
 const GHOST_RELEASE_AFTER_EATEN = 1;
 
 export class Game {
-  readonly maze: Maze;
+  maze: Maze;
+  layout: LevelLayout;
   readonly pacman: Pacman;
   readonly ghosts: Ghost[];
   readonly rng: Rng;
@@ -61,8 +61,9 @@ export class Game {
   private readonly pelletGrid: Uint8Array;
 
   constructor(options: GameOptions = {}) {
-    this.maze = new Maze();
-    this.pacman = new Pacman({ ...PACMAN_SPAWN });
+    this.layout = options.layout ?? CLASSIC_LAYOUT;
+    this.maze = new Maze(this.layout.rows);
+    this.pacman = new Pacman({ ...this.layout.pacmanSpawn });
     this.ghosts = [new Ghost("blinky"), new Ghost("pinky"), new Ghost("inky"), new Ghost("clyde")];
     this.rng = mulberry32(options.seed ?? 1234);
     this.pelletGrid = new Uint8Array(this.maze.width * this.maze.height);
@@ -81,6 +82,17 @@ export class Game {
 
   setDesiredDirection(dir: Direction): void {
     this.pacman.setDesiredDirection(dir);
+  }
+
+  /**
+   * Troca o labirinto (ex.: ao girar a tela) mantendo placar, vidas e nível.
+   * A rodada recomeça com o novo mapa.
+   */
+  applyLayout(layout: LevelLayout): void {
+    this.layout = layout;
+    this.maze = new Maze(layout.rows);
+    this.pelletGrid.fill(0);
+    this.loadLevel();
   }
 
   restart(): void {
@@ -138,13 +150,25 @@ export class Game {
   }
 
   private resetPositions(): void {
-    this.pacman.reset({ ...PACMAN_SPAWN });
-    for (const ghost of this.ghosts) ghost.reset();
+    this.pacman.reset({ ...this.layout.pacmanSpawn });
+    for (const ghost of this.ghosts) {
+      ghost.start = { ...this.layout.ghostStarts[ghost.kind] };
+      ghost.scatterCorner = { ...this.layout.scatterCorners[ghost.kind] };
+      ghost.reset();
+    }
     this.frightenedTimer = 0;
     this.ghostCombo = 0;
     this.mode = "scatter";
     this.modeIndex = 0;
     this.modeTimer = MODE_SCHEDULE[0];
+  }
+
+  private get doorX(): number {
+    return this.layout.doorTile.x + 0.5;
+  }
+
+  private get aboveHouseY(): number {
+    return this.layout.doorTile.y - 0.5;
   }
 
   private updateModes(dt: number): void {
@@ -218,7 +242,7 @@ export class Game {
 
   private updateGhostInHouse(ghost: Ghost, dt: number): void {
     ghost.bobPhase += dt * 5;
-    ghost.pos.y = GHOST_CONFIGS[ghost.kind].start.y + Math.sin(ghost.bobPhase) * 0.2;
+    ghost.pos.y = ghost.start.y + Math.sin(ghost.bobPhase) * 0.2;
     if (ghost.releaseTimer > 0) {
       ghost.releaseTimer -= dt;
     } else {
@@ -228,35 +252,39 @@ export class Game {
 
   private updateGhostExiting(ghost: Ghost, dt: number): void {
     const step = GHOST_EXIT_SPEED_TILES * dt;
+    const doorX = this.doorX;
+    const aboveY = this.aboveHouseY;
 
-    if (Math.abs(ghost.pos.x - HOUSE_DOOR_X) > 1e-6) {
-      ghost.dir = ghost.pos.x < HOUSE_DOOR_X ? "right" : "left";
-      const delta = HOUSE_DOOR_X - ghost.pos.x;
+    if (Math.abs(ghost.pos.x - doorX) > 1e-6) {
+      ghost.dir = ghost.pos.x < doorX ? "right" : "left";
+      const delta = doorX - ghost.pos.x;
       ghost.pos.x += Math.sign(delta) * Math.min(step, Math.abs(delta));
       return;
     }
 
-    if (ghost.pos.y > ABOVE_HOUSE_Y + 1e-6) {
+    if (ghost.pos.y > aboveY + 1e-6) {
       ghost.dir = "up";
-      ghost.pos.y -= Math.min(step, ghost.pos.y - ABOVE_HOUSE_Y);
+      ghost.pos.y -= Math.min(step, ghost.pos.y - aboveY);
       return;
     }
 
-    ghost.pos = { x: HOUSE_DOOR_X, y: ABOVE_HOUSE_Y };
+    ghost.pos = { x: doorX, y: aboveY };
     ghost.state = "active";
     ghost.dir = "left";
   }
 
   private updateGhostEaten(ghost: Ghost, dt: number): void {
+    const houseCenter = this.layout.houseCenter;
+
     moveMover(ghost, this.maze, GHOST_EATEN_SPEED_TILES * dt, true, (tile) => {
-      const dir = bfsDirection(this.maze, tile, tileOf(HOUSE_CENTER), true);
+      const dir = bfsDirection(this.maze, tile, tileOf(houseCenter), true);
       if (dir) return dir;
       const fallback = this.maze.walkableDirections(tile, true)[0];
       return fallback ?? null;
     });
 
-    if (dist2(ghost.pos, HOUSE_CENTER) < 0.36) {
-      ghost.pos = { ...HOUSE_CENTER };
+    if (dist2(ghost.pos, houseCenter) < 0.36) {
+      ghost.pos = { ...houseCenter };
       ghost.state = "house";
       ghost.dir = null;
       ghost.bobPhase = 0;
