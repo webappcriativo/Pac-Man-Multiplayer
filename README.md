@@ -35,6 +35,11 @@ npm run dev        # servidor + cliente em paralelo
 - **R**: reiniciar a partida
 - **Mobile**: swipe na tela ou D-pad virtual (aparece automaticamente em dispositivos de toque), com botões ↻ (reiniciar) e ⛶ (tela cheia)
 
+## Instalar como app (PWA)
+
+- **Android/Chrome**: menu do navegador → "Instalar app" (ou "Adicionar à tela inicial").
+- **iPhone (Chrome ou Safari)**: Compartilhar → "Adicionar à Tela de Início". Abre em tela cheia, sem a barra do navegador (no iPhone a Fullscreen API não existe, então o botão ⛶ fica oculto).
+
 ## Regras
 
 - Coma todos os pellets para avançar de nível.

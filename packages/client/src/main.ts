@@ -81,3 +81,10 @@ document.addEventListener("visibilitychange", () => {
   last = performance.now();
   accumulator = 0;
 });
+
+// PWA: service worker só em produção (em dev ele atrapalharia o HMR do Vite).
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js");
+  });
+}
