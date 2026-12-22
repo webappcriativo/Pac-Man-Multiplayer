@@ -13,6 +13,7 @@ const WALL_COLOR = "#2121de";
 const DOOR_COLOR = "#ffb8ff";
 const PELLET_COLOR = "#ffb8ae";
 const PACMAN_COLOR = "#ffe600";
+const PLAYER_COLORS = ["#ffe600", "#ff7edb", "#7ef9ff", "#ffb852"] as const;
 const FRIGHTENED_COLOR = "#2121ff";
 const EYE_COLOR = "#2121ff";
 
@@ -52,7 +53,15 @@ export function render(
   const dying = game.status === "dying";
   if (!dying) {
     for (const ghost of game.ghosts) drawGhost(ctx, game, ghost, time, originY);
-    drawPacman(ctx, game.pacman, time, originY);
+    game.players.forEach((player, index) => {
+      drawPacman(
+        ctx,
+        player.pacman,
+        time,
+        originY,
+        PLAYER_COLORS[index % PLAYER_COLORS.length] ?? PACMAN_COLOR,
+      );
+    });
   }
 
   if (showHud) drawHud(ctx, game, width, height);
@@ -144,6 +153,7 @@ function drawPacman(
   pacman: Pacman,
   time: number,
   originY: number,
+  color: string,
 ): void {
   const cx = pacman.pos.x * TILE;
   const cy = originY + pacman.pos.y * TILE;
@@ -160,7 +170,7 @@ function drawPacman(
   const mouth =
     pacman.dir === null ? 0.3 * Math.PI : (0.06 + Math.abs(Math.sin(time * 12)) * 0.28) * Math.PI;
 
-  ctx.fillStyle = PACMAN_COLOR;
+  ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.arc(cx, cy, radius, base + mouth, base - mouth + Math.PI * 2);

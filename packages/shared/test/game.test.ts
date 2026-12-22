@@ -179,6 +179,57 @@ describe("IA dos fantasmas", () => {
   });
 });
 
+describe("multijogador", () => {
+  it("aceita vários jogadores com spawns distintos", () => {
+    const game = new Game({ seed: 1, players: [{ id: "a" }, { id: "b" }] });
+    expect(game.players).toHaveLength(2);
+    expect(game.players[0]?.pacman.pos).not.toEqual(game.players[1]?.pacman.pos);
+  });
+
+  it("cada jogador responde ao seu próprio input", () => {
+    const game = new Game({ seed: 1, players: [{ id: "a" }, { id: "b" }] });
+    advance(game, 2.1);
+    game.players[0]!.pacman.dir = null;
+    game.players[1]!.pacman.dir = null;
+    const aStart = { ...game.players[0]!.pacman.pos };
+    const bStart = { ...game.players[1]!.pacman.pos };
+    game.setDesiredDirection("left", "b");
+    advance(game, 0.2);
+    expect(game.players[0]!.pacman.pos).toEqual(aStart);
+    expect(game.players[1]!.pacman.pos.x).toBeLessThan(bStart.x);
+  });
+
+  it("vidas são compartilhadas: a morte de um jogador custa uma vida de todos", () => {
+    const game = new Game({ seed: 1, players: [{ id: "a" }, { id: "b" }] });
+    advance(game, 2.1);
+    const ghost = game.ghosts[0];
+    expect(ghost).toBeDefined();
+    if (!ghost) return;
+    ghost.pos = { ...game.players[1]!.pacman.pos };
+    advance(game, FIXED_DT);
+    expect(game.status).toBe("dying");
+    advance(game, DYING_TIME + 0.1);
+    expect(game.lives).toBe(START_LIVES - 1);
+  });
+
+  it("emite eventos de pellet consumido", () => {
+    const game = playingGame();
+    game.drainEvents();
+    game.pacman.pos = { x: 1.5, y: 1.5 };
+    advance(game, FIXED_DT);
+    const events = game.drainEvents();
+    expect(events.some((event) => event.type === "pellet")).toBe(true);
+  });
+
+  it("a bitmask de pellets sincroniza o estado entre partidas", () => {
+    const game = playingGame();
+    const mask = game.pelletMask();
+    const other = new Game({ seed: 2 });
+    other.applyPelletMask(mask);
+    expect(other.pelletsLeft).toBe(game.pelletsLeft);
+  });
+});
+
 describe("fumaça", () => {
   it("a simulação roda por 30s sem erros e com posições válidas", () => {
     const game = new Game({ seed: 42 });

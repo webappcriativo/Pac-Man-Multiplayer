@@ -45,7 +45,16 @@ export function moveMover(
       }
     }
 
-    if (!mover.dir) break;
+    if (!mover.dir) {
+      // Parado: só consegue partir se estiver centralizado no eixo
+      // perpendicular e houver caminho na direção desejada.
+      const desired = mover.desiredDir;
+      if (!desired) break;
+      const horizontal = desired === "left" || desired === "right";
+      if (!isCenteredOnAxis(mover.pos, horizontal)) break;
+      if (!maze.canMove(tileOf(mover.pos), desired, canUseDoor)) break;
+      mover.dir = desired;
+    }
 
     const dir = mover.dir;
     const horizontal = dir === "left" || dir === "right";
@@ -80,6 +89,12 @@ export function isAtTileCenter(pos: Vec2): boolean {
     Math.abs(pos.x - (Math.round(pos.x - 0.5) + 0.5)) < EPS &&
     Math.abs(pos.y - (Math.round(pos.y - 0.5) + 0.5)) < EPS
   );
+}
+
+/** Verdadeiro quando a coordenada perpendicular ao movimento está centralizada. */
+function isCenteredOnAxis(pos: Vec2, horizontal: boolean): boolean {
+  const value = horizontal ? pos.y : pos.x;
+  return Math.abs(value - (Math.round(value - 0.5) + 0.5)) < EPS;
 }
 
 /** Túneis laterais: atravessar a borda esquerda leva à direita, e vice-versa. */
