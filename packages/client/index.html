@@ -4,8 +4,9 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
+    <meta name="theme-color" content="#000000" />
     <title>Pac-Man Multiplayer</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -19,7 +20,15 @@
         <button class="dpad-btn right" data-dir="right" aria-label="Direita">▶</button>
         <button class="dpad-btn down" data-dir="down" aria-label="Baixo">▼</button>
       </div>
-      <button id="restart-btn" class="restart-btn" aria-label="Reiniciar partida">↻</button>
+
+      <div class="action-buttons">
+        <button id="fullscreen-btn" class="round-btn fullscreen-btn" aria-label="Tela cheia">
+          ⛶
+        </button>
+        <button id="restart-btn" class="round-btn restart-btn" aria-label="Reiniciar partida">
+          ↻
+        </button>
+      </div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

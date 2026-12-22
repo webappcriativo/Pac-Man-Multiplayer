@@ -33,7 +33,7 @@ npm run dev        # servidor + cliente em paralelo
 
 - **Setas** ou **WASD**: mover o Pac-Man
 - **R**: reiniciar a partida
-- **Mobile**: swipe na tela ou D-pad virtual (aparece automaticamente em dispositivos de toque), com botão ↻ para reiniciar
+- **Mobile**: swipe na tela ou D-pad virtual (aparece automaticamente em dispositivos de toque), com botões ↻ (reiniciar) e ⛶ (tela cheia)
 
 ## Regras
 

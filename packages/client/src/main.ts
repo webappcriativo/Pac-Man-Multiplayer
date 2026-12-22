@@ -1,5 +1,11 @@
 import { FIXED_DT, Game } from "@pacman/shared";
-import { attachInput, attachSwipe, attachTouchButtons, isTouchDevice } from "./input";
+import {
+  attachFullscreenButton,
+  attachInput,
+  attachSwipe,
+  attachTouchButtons,
+  isTouchDevice,
+} from "./input";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, render } from "./render";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
@@ -20,6 +26,7 @@ attachSwipe(canvas, game);
 if (isTouchDevice()) {
   document.querySelector<HTMLElement>("#touch-controls")?.removeAttribute("hidden");
   attachTouchButtons(game);
+  attachFullscreenButton();
 }
 
 let last = performance.now();

@@ -110,3 +110,61 @@ export function attachTouchButtons(game: Game): void {
 export function isTouchDevice(): boolean {
   return window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 }
+
+interface WebkitDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+}
+
+interface WebkitElement extends HTMLElement {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+}
+
+/** Botão de tela cheia, com fallback para navegadores WebKit (iOS/iPadOS). */
+export function attachFullscreenButton(): void {
+  const button = document.querySelector<HTMLButtonElement>("#fullscreen-btn");
+  if (!button) return;
+
+  const doc = document as WebkitDocument;
+  const root = document.documentElement as WebkitElement;
+  const supported =
+    document.fullscreenEnabled || typeof root.webkitRequestFullscreen === "function";
+
+  if (!supported) {
+    button.hidden = true;
+    return;
+  }
+
+  const fullscreenElement = (): Element | null =>
+    document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+
+  const updateLabel = (): void => {
+    const active = fullscreenElement() !== null;
+    button.textContent = active ? "✕" : "⛶";
+    button.setAttribute("aria-label", active ? "Sair da tela cheia" : "Tela cheia");
+  };
+
+  const toggle = async (): Promise<void> => {
+    try {
+      if (fullscreenElement()) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else await doc.webkitExitFullscreen?.();
+      } else if (root.requestFullscreen) {
+        await root.requestFullscreen();
+      } else {
+        await root.webkitRequestFullscreen?.();
+      }
+    } catch {
+      // Navegador recusou (ex.: gesto não reconhecido) — sem efeito colateral.
+    }
+  };
+
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    void toggle();
+  });
+
+  document.addEventListener("fullscreenchange", updateLabel);
+  document.addEventListener("webkitfullscreenchange", updateLabel);
+  updateLabel();
+}
